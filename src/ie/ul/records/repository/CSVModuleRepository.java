@@ -21,6 +21,8 @@ public class CSVModuleRepository implements ModuleRepository {
 
         try (BufferedWriter writer =
                  new BufferedWriter(new FileWriter(filePath, true))) {
+                    
+            writer.newLine();
 
             writer.write(module.getModuleCode() + ","
                     + module.getTitle() + ","

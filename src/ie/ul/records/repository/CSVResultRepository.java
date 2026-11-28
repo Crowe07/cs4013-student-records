@@ -36,6 +36,8 @@ public class CSVResultRepository implements ResultRepository {
         try (BufferedWriter writer =
                  new BufferedWriter(new FileWriter(filePath, true))) {
 
+            writer.newLine();
+
             writer.write(result.getRegistrationId() + ","
                     + result.getModuleCode() + ","
                     + result.getAcademicYear() + ","
