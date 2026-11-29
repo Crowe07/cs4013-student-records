@@ -1,0 +1,223 @@
+package ie.ul.records.cli;
+import ie.ul.records.service.Transcript;
+import java.io.IOException;
+import java.util.List;
+
+import ie.ul.records.model.Module;
+import ie.ul.records.model.ModuleResult;
+import ie.ul.records.model.Student;
+import ie.ul.records.repository.ModuleRepository;
+import ie.ul.records.repository.ResultRepository;
+import ie.ul.records.repository.StudentRepository;
+
+/**
+ * CLIMenu provides menus for students, faculty and the exam board.
+ */
+
+public class CLIMenu {
+
+    /**
+     * Constructs CLIMenu with the repositories and services required.
+     * @param studentRepository manages student records
+     * @param moduleRepository manages module records
+     * @param resultRepository manages module results
+     * @param transcript generates student transcripts
+     */
+    private final StudentRepository studentRepository;
+    private final ModuleRepository moduleRepository;
+    private final ResultRepository resultRepository;
+    private final Transcript transcript;
+
+    public CLIMenu(StudentRepository studentRepository, ModuleRepository moduleRepository, ResultRepository resultRepository, Transcript transcript) {
+        this.studentRepository = studentRepository;
+        this.moduleRepository = moduleRepository;
+        this.resultRepository = resultRepository;
+        this.transcript = transcript;
+    }
+
+    /**
+     * Starting the main interactive menu loop for selecting what the user wants to see
+     */
+    public void start() {
+        boolean running = true;
+        System.out.println("UL STUDENT RECORDS");
+        System.out.println();
+
+        while (running) {
+            System.out.println("\nSelect Menu");
+            System.out.println("0: Exit");
+            System.out.println("1: Student Portal");
+            System.out.println("2: Faculty Portal");
+            System.out.println("3: Exam Portal");
+
+            int choice = InputHelp.readInt("Enter your choice (number): ", 0, 3);
+
+            if (choice == 0) {
+                System.out.println("Exiting program.");
+                running = false;
+            }
+            else if (choice == 1) {
+                studentMenu();
+            }
+            else if (choice == 2) {
+                facultyMenu();
+            }
+            else {
+                examMenu();
+            }
+        }
+    }
+
+    private void studentMenu() {
+        boolean done = false;
+        while (!done) {
+            System.out.println();
+            System.out.println("Student Portal");
+            System.out.println();
+            System.out.println("0: Return to Menu");
+            System.out.println("1: View Transcript");
+            System.out.println("2: View QCA");
+
+            int choice = InputHelp.readInt("Enter your choice: ", 0, 2);
+
+            if (choice == 0) {
+                done = true;
+            }
+            else if (choice == 1) {
+                String studentID = InputHelp.readString("Please enter your Student ID: ");
+                String registrationID = InputHelp.readString("Please enter your registration ID: ");
+                System.out.println("Showing transcript for " + studentID);
+                System.out.println(transcript.generateTranscript(studentID, registrationID));
+            }
+            else {
+                String registrationID = InputHelp.readString("Enter Registration ID: ");
+                System.out.println("Displaying QCA for " + registrationID);
+            }
+        }
+    }
+
+    private void facultyMenu() {
+        boolean done = false;
+        while (!done) {
+            System.out.println();
+            System.out.println("Faculty Portal");
+            System.out.println();
+            System.out.println("0: Return to Menu");
+            System.out.println("1: Record Module Result");
+            System.out.println("2: Search for Student Transcript");
+
+            int choice = InputHelp.readInt("Enter your choice: ", 0, 2);
+
+            if (choice == 0) {
+                done = true;
+            }
+            else if (choice == 1) {
+                String registrationID = InputHelp.readString("Enter Registration ID: ");
+                String moduleCode = InputHelp.readString("Enter the module code: ");
+                String year = InputHelp.readString("Enter the academic year: ");
+
+                int programYear = InputHelp.readInt("Enter the year of the program: ", 1, 6);
+                int semester = InputHelp.readInt("Enter (1) for semester 1 or (2) for semester 2: ", 1, 2);
+                String grade = InputHelp.readGrade("Enter the grade: ");
+                int attemptAmount = InputHelp.readInt("Enter the number of attempts for this module (1-4): ", 1, 4);
+
+                try {
+                    ModuleResult result = new ModuleResult(registrationID, moduleCode, year, programYear, semester, grade, attemptAmount);
+                    boolean added = resultRepository.add(result);
+                    if (added) {
+                        System.out.println("The grade recorded is: " + grade + " for " + moduleCode + ", (number of attempts): " + attemptAmount + ".");
+                    }
+                    else {
+                        System.out.println("Error! This module result exists already.");
+                    }
+                }
+                catch (IOException e) {
+                    System.out.println("Error saving result to CSV: " + e.getMessage());
+                }
+            }
+            else {
+                String studentID = InputHelp.readString("Please enter Student ID: ");
+                String registrationID = InputHelp.readString("Please enter registration ID: ");
+                System.out.println("This is the transcript for " + studentID);
+                System.out.println(transcript.generateTranscript(studentID, registrationID));
+            }
+        }
+    }
+
+    private void examMenu() {
+        boolean done = false;
+        while (!done) {
+            System.out.println();
+            System.out.println("Exam Portal");
+            System.out.println();
+            System.out.println("0: Return to Menu");
+            System.out.println("1: Add Student");
+            System.out.println("2: Add Program");
+            System.out.println("3: Add Module");
+            System.out.println("4: Register Student on Program");
+            System.out.println("5: Review Progress");
+
+            int choice = InputHelp.readInt("Enter your choice: ", 0, 5);
+
+            if (choice == 0) {
+                done = true;
+            }
+            else if (choice == 1) {
+                String studentID = InputHelp.readString("Enter Student ID: ");
+                String name = InputHelp.readString("Enter the name of the student: ");
+                try {
+                    boolean added = studentRepository.add(new Student(studentID, name));
+                    if (added) {
+                        System.out.println("Added student: " + name + " with the student ID: " + studentID);
+                    }
+                    else {
+                        System.out.println("Error! Student with that ID already exists.");
+                    }
+                }
+                catch (IOException e) {
+                    System.out.println("There was an error saving student to CSV: " + e.getMessage());
+                }  
+
+            }
+            else if (choice == 2) {
+                String programCode = InputHelp.readString("Enter the program code: ");
+                String title = InputHelp.readString("Enter the name of the program: ");
+                String level = InputHelp.readString("Enter (UG) for undergraduate or (PG) for postgraduate: ");
+
+                int duration = InputHelp.readInt("Enter the duration of the program in years: ", 1, 6);
+                String type = InputHelp.readString("Enter the type of program (research / taught): ");
+                String department = InputHelp.readString("Enter the department it is a part of: ");
+                System.out.println("Added the program: " + programCode + " - " + title);
+            }
+            else if (choice == 3) {
+                String moduleCode = InputHelp.readString("Enter the module code: ");
+                String title = InputHelp.readString("Enter the title of the module: ");
+                int credits = InputHelp.readInt("Enter the number of credits (1 - 60): ", 1, 60);
+                try {
+                    boolean added = moduleRepository.add(new Module(moduleCode, title, credits));
+                    if (added) {
+                        System.out.println("Added the module: " + moduleCode + " - " + title);
+                    }
+                    else {
+                        System.out.println("Error! This module code already exists.");
+                    }
+                } 
+                catch (IOException e) {
+                    System.out.println("There was an error saving the module to CSV: " + e.getMessage());
+                }
+            }
+            else if (choice == 4) {
+                String registrationID = InputHelp.readString("Enter Registration ID: ");
+                String studentID = InputHelp.readString("Enter the student's ID: ");
+                String programCode = InputHelp.readString("Enter the program code: ");
+                String year = InputHelp.readString("Enter the academic year: ");
+                System.out.println("The student " + studentID + " had been registered on " + programCode + " (" + registrationID + ")");
+            }
+            else {
+                String year = InputHelp.readString("Enter the academic year to review (e.g. 2020): ");
+                String registrationID = InputHelp.readString("Enter the Registration ID: ");
+                System.out.println("Checking the progression for " + registrationID + " for the academic year " + year);
+            }
+        }
+    }
+}
