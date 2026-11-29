@@ -10,7 +10,19 @@ import ie.ul.records.repository.ModuleRepository;
 import ie.ul.records.repository.ResultRepository;
 import ie.ul.records.repository.StudentRepository;
 
+/**
+ * CLIMenu provides menus for students, faculty and the exam board.
+ */
+
 public class CLIMenu {
+
+    /**
+     * Constructs CLIMenu with the repositories and services required.
+     * @param studentRepository manages student records
+     * @param moduleRepository manages module records
+     * @param resultRepository manages module results
+     * @param transcript generates student transcripts
+     */
     private final StudentRepository studentRepository;
     private final ModuleRepository moduleRepository;
     private final ResultRepository resultRepository;
@@ -23,6 +35,9 @@ public class CLIMenu {
         this.transcript = transcript;
     }
 
+    /**
+     * Starting the main interactive menu loop for selecting what the user wants to see
+     */
     public void start() {
         boolean running = true;
         System.out.println("UL STUDENT RECORDS");

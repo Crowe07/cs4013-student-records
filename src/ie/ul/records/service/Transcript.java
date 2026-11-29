@@ -9,11 +9,22 @@ import ie.ul.records.repository.ModuleRepository;
 import ie.ul.records.repository.ResultRepository;
 import ie.ul.records.repository.StudentRepository;
 
+/**
+ * Assembles and formats a student's transcript
+ * Uses stored student, module and result records.
+ */
 
 public class Transcript {
     private final StudentRepository studentRepository;
     private final ModuleRepository moduleRepository;
     private final ResultRepository resultRepository;
+
+    /**
+     * Constructs transcript service with the data from the below repositories:
+     * @param studentRepository used to get student details (name, student ID, etc.)
+     * @param moduleRepository retrieves module titles and credits
+     * @param resultRepository gets results of modules
+     */
 
     public Transcript(StudentRepository studentRepository, ModuleRepository moduleRepository, ResultRepository resultRepository) {
         this.studentRepository = studentRepository;
@@ -21,7 +32,12 @@ public class Transcript {
         this.resultRepository = resultRepository;
     }
 
-
+    /**
+     * Generates a formatted transcript for a student 
+     * @param studentID each student has a unique ID
+     * @param registrationID the registration ID links the student to a program.
+     * @return string containing the student's transcript / error 
+     */
 
     public String generateTranscript(String studentID, String registrationID) {
         StringBuilder sb = new StringBuilder();
