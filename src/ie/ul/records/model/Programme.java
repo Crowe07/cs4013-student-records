@@ -1,5 +1,9 @@
 package ie.ul.records.model;
 
+/**
+ * Represents a university programme
+ */
+
 public class Programme{
 
     private String programmeCode;

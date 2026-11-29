@@ -1,5 +1,8 @@
 package ie.ul.records.model;
 
+/**
+ * represents a student in records system
+ */
 public class Student{
 
         private String studentId;

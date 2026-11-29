@@ -1,5 +1,9 @@
 package ie.ul.records.model;
 
+/**
+ * represents a student's registration on a programme
+ */
+
 public class Registration{
 
     private String registrationId;
