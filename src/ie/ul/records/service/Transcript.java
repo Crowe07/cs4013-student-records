@@ -1,4 +1,14 @@
 package ie.ul.records.service;
+import java.io.IOException;
+import java.util.List;
+
+import ie.ul.records.model.Module;
+import ie.ul.records.model.ModuleResult;
+import ie.ul.records.model.Student;
+import ie.ul.records.repository.ModuleRepository;
+import ie.ul.records.repository.ResultRepository;
+import ie.ul.records.repository.StudentRepository;
+
 
 public class Transcript {
     public String generateTranscript(String studentID) {
