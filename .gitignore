@@ -24,3 +24,9 @@ hs_err_pid*
 replay_pid*
 bin/
 *.class
+
+#compiled java output
+out/
+
+#temp registraion test data
+registration-test/
