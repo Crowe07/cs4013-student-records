@@ -11,26 +11,56 @@ import ie.ul.records.repository.StudentRepository;
 
 
 public class Transcript {
-    public String generateTranscript(String studentID) {
+    private final StudentRepository studentRepository;
+    private final ModuleRepository moduleRepository;
+    private final ResultRepository resultRepository;
+
+    public Transcript(StudentRepository studentRepository, ModuleRepository moduleRepository, ResultRepository resultRepository) {
+        this.studentRepository = studentRepository;
+        this.moduleRepository = moduleRepository;
+        this.resultRepository = resultRepository;
+    }
+
+
+
+    public String generateTranscript(String studentID, String registrationID) {
         StringBuilder sb = new StringBuilder();
 
-        sb.append("Student Transcript\n");
-        sb.append("Student ID: ").append(studentID).append("\n");
-        sb.append("Student Name:  \n"); 
-        sb.append("Program: \n");
+        try {
+            Student student = studentRepository.findById(studentID);
+            if (student == null) {
+                return "Error! No student found with the ID " + studentID;
+            }
 
-        sb.append("Academic Year: 2026/2027 - Semester 1\n");
+            sb.append("Student Transcript\n");
+            sb.append("Student ID: ").append(studentID).append("\n");
+            sb.append("Student Name: ").append(student.getName()).append("\n"); 
+            sb.append("Registration: ").append(registrationID).append("\n");
 
-        sb.append("CS4013 - Object Oriented Development | Credits: 6 | Grade: B1 | Attempt(s): 1\n");
-        sb.append("MA4402 - Computer Maths 2 | Credits: 6 | Grade: C1 | Attempt(s): 1\n");
-        sb.append("CS4096 - Artifiicial Intelligence For Games | Credits: 6 | Grade: A2 | Attempt(s): 1\n");
-        sb.append("\n");
+            List<ModuleResult> results = resultRepository.findByRegistrationId(registrationID);
+            if (results.isEmpty()) {
+                sb.append("No recorded module results.");
+            }
+            else {
+                for (ModuleResult res : results) {
+                    Module mod = moduleRepository.findByCode(res.getModuleCode());
+                    String title = (mod != null) ? mod.getTitle() : "Unknown Module.";
+                    int credits = (mod != null) ? mod.getCredits() : 0;
 
-        sb.append("Semester QCA: 3.7\n");
-        sb.append("Overall QCA: 3.7\n");
-        sb.append("Progress Status: PROCEED");
-        sb.append("\n");
+                     sb.append("Academic Year: " + res.getAcademicYear() + " - Semester: " + res.getSemester() + "\n");
+                     sb.append(res.getModuleCode() + " - " + title + " | Credits: " + credits + " | Grade: " + res.getGrade() + " | Attempt(s): " + res.getNumberOfAttempts() + "\n");
+                }
+            }
 
-        return sb.toString();
+            sb.append("\n");
+            sb.append("Semester QCA: 3.7\n");
+            sb.append("Overall QCA: 3.7\n");
+            sb.append("Progress Status: PROCEED");
+            sb.append("\n");
+
+        } catch (IOException e) {
+            return "Error reading records from CSV file: " + e.getMessage();
+        }
+        return sb.toString();  
     }
 }
