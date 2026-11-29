@@ -10,7 +10,7 @@ public class Student{
     
 
         public Student(String studentId, String name){
-                this.StudentId = studentId;
+                this.studentId = studentId;
                 this.name = name;
             }
 
