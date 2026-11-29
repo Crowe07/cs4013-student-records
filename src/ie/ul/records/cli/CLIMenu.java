@@ -1,7 +1,8 @@
 package ie.ul.records.cli;
+import ie.ul.records.service.Transcript;
 
 public class CLIMenu {
-
+    private final Transcript transcript = new Transcript();
     public void start() {
         boolean running = true;
         System.out.println("UL STUDENT RECORDS");
@@ -50,7 +51,8 @@ public class CLIMenu {
             else if (choice == 1) {
                 String studentID = InputHelp.readString("Please enter your Student ID: ");
                 System.out.println("Showing transcript for " + studentID);
-                // when transcript is done, add here!!!
+                String transcript = transcript.generateTranscript(studentID);
+                System.out.println(transcript);
             }
             else {
                 String registrationID = InputHelp.readString("Enter Registration ID: ");
@@ -90,7 +92,8 @@ public class CLIMenu {
             else {
                 String studentID = InputHelp.readString("Enter Student ID: ");
                 System.out.println("This is the transcript for " + studentID);
-                // add to here when transcript is finished
+                String transcript = transcript.generateTranscript(studentID);
+                System.out.println(transcript);
             }
         }
     }
