@@ -2,17 +2,17 @@ package ie.ul.records.model;
 
 public class Student{
 
-        private String StudentId;
+        private String studentId;
         private String name;
     
 
-        public Student(String StudentId, String name){
-                this.StudentId = StudentId;
+        public Student(String studentId, String name){
+                this.StudentId = studentId;
                 this.name = name;
             }
 
         public String getStudentId(){
-            return StudentId;
+            return studentId;
         }
 
         public String getName(){
