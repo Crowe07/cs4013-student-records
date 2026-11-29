@@ -7,6 +7,9 @@ import ie.ul.records.repository.ResultRepository;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Locale;
 
 /** Calculates credit-weighted QCA from recorded module results. */
 public class QcaCalculator {
@@ -30,6 +33,37 @@ public class QcaCalculator {
         return calculateQca(selected);
     }
 
+    /** Returns the QCA for a programme year, including recorded repeat attempts. */
+    public Double calculateYearQca(String registrationId, int programmeYear) throws IOException {
+        List<ModuleResult> selected = new ArrayList<>();
+        for (ModuleResult result : resultRepository.findByRegistrationId(registrationId)) {
+            if (result.getProgrammeYear() == programmeYear) {
+                selected.add(result);
+            }
+        }
+        return calculateQca(selected);
+    }
+
+    /** Returns the overall QCA with no additional year weighting. */
+    public Double calculateOverallQca(String registrationId) throws IOException {
+        return calculateQca(resultRepository.findByRegistrationId(registrationId));
+    }
+
+    // Keep the latest attempt for each module within its programme year.
+    List<ModuleResult> latestAttempts(List<ModuleResult> results) {
+        Map<String, ModuleResult> latest = new LinkedHashMap<>();
+        for (ModuleResult result : results) {
+            String key = result.getProgrammeYear() + ":" + result.getModuleCode().toUpperCase(Locale.ROOT);
+            ModuleResult previous = latest.get(key);
+            if (previous == null || result.getAcademicYear().compareTo(previous.getAcademicYear()) > 0
+                    || (result.getAcademicYear().equals(previous.getAcademicYear())
+                    && result.getNumberOfAttempts() >= previous.getNumberOfAttempts())) {
+                latest.put(key, result);
+            }
+        }
+        return new ArrayList<>(latest.values());
+    }
+
     private Double gradePoints(String grade) throws IOException {
         switch (grade.trim().toUpperCase(java.util.Locale.ROOT)) {
             case "A1": return 4.0;
@@ -48,10 +82,10 @@ public class QcaCalculator {
         }
     }
 
-    private Double calculateQca(List<ModuleResult> results) throws IOException {
+    Double calculateQca(List<ModuleResult> results) throws IOException {
         double totalPoints = 0;
         double totalCredits = 0;
-        for (ModuleResult result : results) {
+        for (ModuleResult result : latestAttempts(results)) {
             Double points = gradePoints(result.getGrade());
             if (points == null) {
                 continue;
@@ -66,3 +100,5 @@ public class QcaCalculator {
         return totalCredits == 0 ? null : totalPoints / totalCredits;
     }
 }
+
+
