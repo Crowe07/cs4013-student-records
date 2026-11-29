@@ -1,4 +1,5 @@
 package ie.ul.records;
+import ie.ul.records.cli.CLIMenu;
 
 public class Main {
     public static void main(String[] args) {

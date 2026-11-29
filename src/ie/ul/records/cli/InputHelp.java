@@ -15,7 +15,7 @@ public class InputHelp {
             if (validGrades.contains(grade)) {
                 return grade;
             }
-            System.out.println("Error! Invalid grade for University of Limerick.")
+            System.out.println("Error! Invalid grade for University of Limerick.");
         }
     }
 

@@ -51,8 +51,7 @@ public class CLIMenu {
             else if (choice == 1) {
                 String studentID = InputHelp.readString("Please enter your Student ID: ");
                 System.out.println("Showing transcript for " + studentID);
-                String transcript = transcript.generateTranscript(studentID);
-                System.out.println(transcript);
+                System.out.println(transcript.generateTranscript(studentID));
             }
             else {
                 String registrationID = InputHelp.readString("Enter Registration ID: ");
@@ -92,8 +91,7 @@ public class CLIMenu {
             else {
                 String studentID = InputHelp.readString("Enter Student ID: ");
                 System.out.println("This is the transcript for " + studentID);
-                String transcript = transcript.generateTranscript(studentID);
-                System.out.println(transcript);
+                System.out.println(transcript.generateTranscript(studentID));
             }
         }
     }
