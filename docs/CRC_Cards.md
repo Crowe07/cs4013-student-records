@@ -27,3 +27,14 @@
 | CSVProgrammeRepository | Reads and writes programme records in programmes.csv and prevents duplicate programme codes. | Programme, ProgrammeRepository |
 | CSVRegistrationRepository | Reads and writes registration records in registrations.csv and prevents duplicate registration IDs. | Registration, RegistrationRepository |
 | RegistrationService | Checks that students and programmes exist, prevents duplicate programme registrations, creates registration IDs and saves valid registrations. | StudentRepository, ProgrammeRepository, RegistrationRepository, Registration |
+
+## Service and CLI CRC Cards
+
+| Class | Responsibilities | Collaborators |
+|---|---|---|
+| QcaCalculator | Calculates semester, programme-year and overall QCA using module grades and credits. Uses the latest recorded attempts and handles grades excluded from QCA calculations. | ModuleRepository, ResultRepository, Module, ModuleResult |
+| ProgressionService | Assesses whether a student meets the minimum progression standard by checking prescribed modules, recorded grades and QCA. Identifies failed modules and insufficient data. | RegistrationRepository, ResultRepository, ProgrammeModuleRepository, QcaCalculator, Registration, ModuleResult |
+| Transcript | Generates student transcripts containing student details, module results, semester and overall QCA, and progression status. Checks that the registration belongs to the student. | StudentRepository, ModuleRepository, ResultRepository, RegistrationRepository, QcaCalculator, ProgressionService |
+| CLIMenu | Provides the Student, Faculty and Exam portals. Accepts user input, displays records and calls repositories and services to perform operations. | StudentRepository, ModuleRepository, ResultRepository, ProgrammeRepository, RegistrationService, QcaCalculator, ProgressionService, Transcript, InputHelp |
+| InputHelp | Reads and validates user input, including menu selections, numerical values and module grades. | CLIMenu |
+| Main | Initialises repositories and services, passes dependencies into CLIMenu and launches the application. | CLIMenu, repository implementations, RegistrationService, QcaCalculator, ProgressionService, Transcript |
