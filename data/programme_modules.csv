@@ -1,4 +1,5 @@
-programmeCode	moduleCode	programmeYear	semester
-LM121,CS4013,2,1
-LM121,CS4023,2,1
-LM121,CS4416,2,1
+programmeCode,moduleCode,programmeYear,semester
+LM174,TEST101,1,1
+LM174,TEST102,1,2
+LM666,TEST103,1,1
+LM666,TEST104,1,2

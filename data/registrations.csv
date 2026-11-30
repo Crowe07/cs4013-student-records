@@ -1,1 +1,5 @@
-registrationId	studentId	programmeCode	academicYear	status
+registrationId,studentId,programmeCode,academicYear,status
+R001,S001,LM174,2026/27,ACTIVE
+R002,S002,LM174,2026/27,ACTIVE
+R003,S003,LM666,2026/27,ACTIVE
+R004,S004,LM666,2026/27,ACTIVE

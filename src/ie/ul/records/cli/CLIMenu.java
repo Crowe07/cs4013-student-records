@@ -15,6 +15,9 @@ import ie.ul.records.repository.ResultRepository;
 import ie.ul.records.repository.StudentRepository;
 import ie.ul.records.repository.ProgrammeRepository;
 
+import ie.ul.records.service.QcaCalculator;
+import ie.ul.records.service.ProgressionService;
+
 /**
  * CLIMenu provides menus for students, faculty and the exam board.
  */
@@ -35,16 +38,21 @@ public class CLIMenu {
     private final ProgrammeRepository programmeRepository;
     private final RegistrationService registrationService;
 
+    private final QcaCalculator qcaCalculator;
+    private final ProgressionService progressionService;
+
     private final Transcript transcript;
 
 
 
-    public CLIMenu(StudentRepository studentRepository, ModuleRepository moduleRepository, ResultRepository resultRepository, ProgrammeRepository programmeRepository, RegistrationService registrationService, Transcript transcript) {
+    public CLIMenu(StudentRepository studentRepository, ModuleRepository moduleRepository, ResultRepository resultRepository, ProgrammeRepository programmeRepository, RegistrationService registrationService, QcaCalculator qcaCalculator, ProgressionService progressionService, Transcript transcript) {
         this.studentRepository = studentRepository;
         this.moduleRepository = moduleRepository;
         this.resultRepository = resultRepository;
         this.programmeRepository = programmeRepository;
         this.registrationService = registrationService;
+        this.qcaCalculator = qcaCalculator;
+        this.progressionService = progressionService;
         this.transcript = transcript;
     }
 
@@ -110,10 +118,33 @@ public class CLIMenu {
             else {
                 String registrationID = InputHelp.readString("Enter Registration ID: ");
 
-                System.out.println("Displaying QCA for " + registrationID);
+            String academicYear =
+                InputHelp.readString("Enter academic year: ");
+
+            int semester =
+                InputHelp.readInt("Enter semester (1 or 2): ", 1, 2);   
+
+            try {
+                Double semesterQca = qcaCalculator.calculateSemesterQca(
+                        registrationID, academicYear, semester);
+
+                Double overallQca =
+                        qcaCalculator.calculateOverallQca(registrationID);
+
+                System.out.println("Semester QCA: "
+                        + (semesterQca == null ? "Unavailable"
+                        : String.format("%.2f", semesterQca)));
+
+                System.out.println("Overall QCA: "
+                        + (overallQca == null ? "Unavailable"
+                        : String.format("%.2f", overallQca)));
+
+            } catch (IOException e) {
+                System.out.println("Error calculating QCA: " + e.getMessage()); 
             }
         }
     }
+}
 
     private void facultyMenu() {
         boolean done = false;
@@ -172,6 +203,7 @@ public class CLIMenu {
             }
         }
     }
+    
 
     private void examMenu() {
         boolean done = false;
@@ -278,9 +310,21 @@ public class CLIMenu {
 
         String registrationID = InputHelp.readString("Enter the Registration ID: ");
 
-        System.out.println("Checking the progression for " + registrationID + " for the academic year " + year);
-    }
+        try {
+                String status = progressionService.assessProgression(
+                        registrationID, year);
+
+                System.out.println("Progression assessment: " + status);
+
+            } catch (IOException e) {
+                System.out.println("Error assessing progression: "
+                        + e.getMessage());
+            }
+        }    
+     }
+  }
  }
-}
-}
+
+
+
 

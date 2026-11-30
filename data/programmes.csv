@@ -1,1 +1,3 @@
-programmeCode	title	level	duration	type	department
+programmeCode,title,level,durationYears,type,department
+LM174,AI,UG,4,taught,Computer Science
+LM666,CourseA,PG,5,research,Engineering

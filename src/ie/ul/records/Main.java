@@ -13,6 +13,10 @@ import ie.ul.records.repository.CSVProgrammeRepository;
 import ie.ul.records.repository.RegistrationRepository;
 import ie.ul.records.repository.CSVRegistrationRepository;
 import ie.ul.records.service.RegistrationService;
+import ie.ul.records.service.QcaCalculator;
+import ie.ul.records.service.ProgressionService;
+import ie.ul.records.repository.ProgrammeModuleRepository;
+import ie.ul.records.repository.CSVProgrammeModuleRepository;
 
 /**
  * Where the UL Student Records System begins.
@@ -34,14 +38,22 @@ public class Main {
 
         RegistrationRepository registrationRepository = new CSVRegistrationRepository();
 
-        Transcript transcript = new Transcript(studentRepository, moduleRepository, resultRepository);
-
         RegistrationService registrationService = new RegistrationService(studentRepository, programmeRepository, registrationRepository);
+
+        ProgrammeModuleRepository programmeModuleRepository = new CSVProgrammeModuleRepository();
+
+        QcaCalculator qcaCalculator = new QcaCalculator(moduleRepository, resultRepository);
+
+        ProgressionService progressionService = new ProgressionService(registrationRepository, resultRepository, programmeModuleRepository, qcaCalculator);
+
+        Transcript transcript = new Transcript(studentRepository, moduleRepository, resultRepository, registrationRepository, qcaCalculator, progressionService);
+
+
 
 
 
         //System.out.println("UL Student Records System");
-        CLIMenu menu = new CLIMenu(studentRepository, moduleRepository, resultRepository, programmeRepository, registrationService, transcript);
+        CLIMenu menu = new CLIMenu(studentRepository, moduleRepository, resultRepository, programmeRepository, registrationService, qcaCalculator, progressionService, transcript);
         
         menu.start();
     }
