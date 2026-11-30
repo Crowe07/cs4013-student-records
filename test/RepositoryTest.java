@@ -2,6 +2,9 @@ import ie.ul.records.model.Module;
 import ie.ul.records.model.ModuleResult;
 import ie.ul.records.repository.*;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+
 public class RepositoryTest {
 
     private static int passed = 0;
@@ -18,6 +21,37 @@ public class RepositoryTest {
     }
 
     public static void main(String[] args) throws Exception {
+
+        //only run inside test folder
+        Path folder = Path.of("").toAbsolutePath();
+
+        if (!folder.getFileName().toString()
+                .equals("repository-test")) {
+            throw new IllegalStateException(
+                    "Run from the repository-test folder.");
+        }
+
+        Files.createDirectories(Path.of("data"));
+
+        Files.writeString(Path.of("data/modules.csv"),
+                "moduleCode,title,credits\n"
+                + "CS4013,Software Development,6\n"
+                + "TEST101,Test Module One,6\n"
+                + "TEST102,Test Module Two,6\n");
+
+        Files.writeString(Path.of("data/results.csv"),
+                "registrationId,moduleCode,academicYear,"
+                + "programmeYear,semester,grade,numberOfAttempts\n"
+                + "R001,CS4013,2026/27,2,1,B2,1\n"
+                + "R001,TEST101,2026/27,2,1,A1,1\n"
+                + "R001,TEST102,2026/27,2,1,B1,1\n");
+
+
+        Files.writeString(Path.of("data/programme_modules.csv"),
+                "programmeCode,moduleCode,programmeYear,semester\n"
+                + "LM121,CS4013,2,1\n"
+                + "LM121,TEST101,2,1\n"
+                + "LM121,TEST102,2,1\n");
 
         ModuleRepository modules =
                 new CSVModuleRepository();
